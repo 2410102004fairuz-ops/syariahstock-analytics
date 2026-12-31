@@ -390,3 +390,43 @@ def create_zakat_comparison_chart(
     fig.update_yaxes(title_text="Rupiah (Rp)", row=1, col=1)
     fig.update_yaxes(title_text="Rupiah (Rp)", row=1, col=2)
     return fig
+
+
+def create_nisab_gauge_chart(evaluation: ZakatEvaluation, label: str = "Saat Ini (t0)") -> go.Figure:
+    """Create a vibrant speedometer-style gauge showing portfolio progress toward 85g gold nisab."""
+    ratio = float(evaluation.nisab_ratio_pct)
+    max_axis = max(120.0, ((int(ratio // 50) + 1) * 50))
+    bar_color = "#10b981" if evaluation.is_zakat_obligatory else ("#f59e0b" if evaluation.reaches_nisab else "#38bdf8")
+
+    fig = go.Figure(
+        go.Indicator(
+            mode="gauge+number+delta",
+            value=ratio,
+            number={"suffix": "%", "font": {"size": 30}},
+            delta={"reference": 100.0, "suffix": "% vs Nisab", "increasing": {"color": "#10b981"}, "decreasing": {"color": "#f43f5e"}},
+            title={"text": f"Meteran Nisab 85g Emas — {label}", "font": {"size": 15}},
+            gauge={
+                "axis": {"range": [0, max_axis], "ticksuffix": "%"},
+                "bar": {"color": bar_color, "thickness": 0.72},
+                "bgcolor": "rgba(148, 163, 184, 0.12)",
+                "borderwidth": 1,
+                "bordercolor": "rgba(148, 163, 184, 0.3)",
+                "steps": [
+                    {"range": [0, 50], "color": "rgba(244, 63, 94, 0.16)"},
+                    {"range": [50, 100], "color": "rgba(245, 158, 11, 0.20)"},
+                    {"range": [100, max_axis], "color": "rgba(16, 185, 129, 0.22)"},
+                ],
+                "threshold": {
+                    "line": {"color": "#f59e0b", "width": 4},
+                    "thickness": 0.82,
+                    "value": 100.0,
+                },
+            },
+        )
+    )
+    fig.update_layout(
+        height=270,
+        paper_bgcolor="rgba(0,0,0,0)",
+        margin=dict(l=24, r=24, t=48, b=12),
+    )
+    return fig

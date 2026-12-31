@@ -12,6 +12,7 @@ from src.charts import (
     create_feature_importance_chart,
     create_future_forecast_chart,
     create_historical_chart,
+    create_nisab_gauge_chart,
     create_test_comparison_chart,
     create_zakat_comparison_chart,
 )
@@ -139,6 +140,82 @@ st.markdown(
     section[data-testid="stSidebar"] button[kind="headerNoPadding"],
     section[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] button {
         color: #f8fafc !important;
+    }
+    /* Calculator-style Zakat UI */
+    .calc-panel-header {
+        background: linear-gradient(135deg, #065f46 0%, #0f766e 100%);
+        color: #ffffff;
+        padding: 0.75rem 1.05rem;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 1rem;
+        margin-bottom: 0.85rem;
+        border: 1px solid rgba(52, 211, 153, 0.45);
+        letter-spacing: 0.01em;
+    }
+    .calc-lcd {
+        background: linear-gradient(145deg, #091e1a 0%, #0f172a 60%, #172554 100%);
+        border: 2px solid #10b981;
+        border-radius: 16px;
+        padding: 1.2rem 1.35rem;
+        color: #ecfdf5;
+        box-shadow: inset 0 0 24px rgba(16, 185, 129, 0.16), 0 10px 25px -8px rgba(15, 23, 42, 0.45);
+        margin-bottom: 0.9rem;
+    }
+    .calc-lcd-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        border-bottom: 1px dashed rgba(94, 234, 212, 0.28);
+        padding-bottom: 0.65rem;
+        margin-bottom: 0.85rem;
+        font-size: 0.8rem;
+        color: #99f6e4;
+    }
+    .calc-status-pill {
+        padding: 0.22rem 0.72rem;
+        border-radius: 999px;
+        font-weight: 700;
+        font-size: 0.76rem;
+    }
+    .calc-status-ok { background: rgba(16, 185, 129, 0.25); color: #6ee7b7; border: 1px solid #10b981; }
+    .calc-status-wait { background: rgba(245, 158, 11, 0.25); color: #fcd34d; border: 1px solid #f59e0b; }
+    .calc-status-no { background: rgba(56, 189, 248, 0.20); color: #bae6fd; border: 1px solid #38bdf8; }
+    .calc-lcd-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+    }
+    .calc-lcd-label {
+        font-size: 0.76rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #94a3b8;
+        margin-bottom: 0.2rem;
+    }
+    .calc-lcd-amount {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 1.65rem;
+        font-weight: 800;
+        color: #fde047;
+        line-height: 1.2;
+    }
+    .calc-lcd-sub {
+        font-size: 0.82rem;
+        color: #cbd5e1;
+        margin-top: 0.25rem;
+    }
+    .calc-tape {
+        background: rgba(148, 163, 184, 0.08);
+        border: 1px dashed rgba(45, 212, 191, 0.45);
+        border-radius: 12px;
+        padding: 0.8rem 1rem;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 0.82rem;
+        line-height: 1.65;
+        margin-top: 0.65rem;
     }
     </style>
     """,
@@ -606,21 +683,38 @@ def main() -> None:
     with tab3:
         st.subheader("Kalkulator & Simulasi Zakat Saham Syariah (Fatwa DSN-MUI No. 80)")
         st.caption(
-            "Menghitung nilai wajar portofolio saat ini dan proyeksi nilai portofolio berdasarkan hasil prediksi "
-            "untuk mengetahui status pemenuhan nisab (85 gram emas), haul (1 tahun), serta besaran zakat mal 2,5%."
+            "Simulasi interaktif layaknya kalkulator finansial syariah: masukkan kepemilikan lot, harga emas, dan status haul "
+            "untuk melihat kewajiban zakat mal 2,5% saat ini maupun proyeksi ke depan."
         )
 
-        in1, in2, in3, in4 = st.columns(4)
-        with in1:
+        if "zakat_lots_input" not in st.session_state:
+            st.session_state["zakat_lots_input"] = 300
+
+        calc_left, calc_right = st.columns([1.02, 1.38], gap="large")
+
+        with calc_left:
+            st.markdown('<div class="calc-panel-header">🧮 Keypad &amp; Parameter Portofolio</div>', unsafe_allow_html=True)
+
+            # Quick keypad preset buttons for lot size
+            st.caption("Pilih Cepat Jumlah Lot (Preset):")
+            kp1, kp2, kp3, kp4 = st.columns(4)
+            if kp1.button("100 Lot", width="stretch", key="preset_100"):
+                st.session_state["zakat_lots_input"] = 100
+            if kp2.button("500 Lot", width="stretch", key="preset_500"):
+                st.session_state["zakat_lots_input"] = 500
+            if kp3.button("1.000 Lot", width="stretch", key="preset_1000"):
+                st.session_state["zakat_lots_input"] = 1000
+            if kp4.button("2.500 Lot", width="stretch", key="preset_2500"):
+                st.session_state["zakat_lots_input"] = 2500
+
             lots = st.number_input(
-                "Jumlah Lot Saham Dimiliki",
+                "Jumlah Lot Saham Dimiliki (1 Lot = 100 Lembar)",
                 min_value=0,
                 max_value=10_000_000,
-                value=300,
                 step=10,
+                key="zakat_lots_input",
                 help="1 lot = 100 lembar saham sesuai aturan perdagangan BEI.",
             )
-        with in2:
             gold_price = st.number_input(
                 "Harga Emas per Gram Saat Ini (Rp)",
                 min_value=100_000,
@@ -629,14 +723,13 @@ def main() -> None:
                 step=25_000,
                 help="Digunakan untuk menghitung Nisab Zakat = 85 gram emas.",
             )
-        with in3:
             haul_choice = st.selectbox(
                 "Status Haul Kepemilikan",
                 options=["Sudah Mencapai 1 Tahun (Haul)", "Belum Mencapai 1 Tahun"],
                 index=0,
             )
             haul_met = haul_choice.startswith("Sudah")
-        with in4:
+
             if forecast_res is not None:
                 max_h = len(forecast_res.future_forecast_df)
                 sim_step = st.slider(
@@ -646,98 +739,149 @@ def main() -> None:
                     value=max_h,
                     key="zakat_sim_step",
                 )
+                model_choice = st.radio(
+                    "Model Acuan Proyeksi Harga",
+                    options=["Random Forest Regressor (Utama)", "Linear Regression (Baseline)"],
+                    horizontal=True,
+                )
             else:
                 sim_step = 1
+                model_choice = "Random Forest Regressor (Utama)"
 
-        # Determine current and projected share price
-        current_price = float(stats["last_close"])
-        if forecast_res is not None:
-            proj_row = forecast_res.future_forecast_df.iloc[sim_step - 1]
-            model_choice = st.radio(
-                "Model Acuan Proyeksi Harga Portofolio",
-                options=["Random Forest Regressor (Utama)", "Linear Regression (Baseline)"],
-                horizontal=True,
-            )
-            if model_choice.startswith("Random Forest"):
-                projected_price = float(proj_row["Prediksi Random Forest (Rp)"])
+            # Determine current and projected share price
+            current_price = float(stats["last_close"])
+            if forecast_res is not None:
+                proj_row = forecast_res.future_forecast_df.iloc[sim_step - 1]
+                if model_choice.startswith("Random Forest"):
+                    projected_price = float(proj_row["Prediksi Random Forest (Rp)"])
+                else:
+                    projected_price = float(proj_row["Prediksi Linear Regression (Rp)"])
+                horizon_label = str(proj_row["Hari Ke-"])
+                proj_date_str = pd.to_datetime(proj_row["Date"]).strftime("%Y-%m-%d")
             else:
-                projected_price = float(proj_row["Prediksi Linear Regression (Rp)"])
-            horizon_label = str(proj_row["Hari Ke-"])
-            proj_date_str = pd.to_datetime(proj_row["Date"]).strftime("%Y-%m-%d")
-        else:
-            projected_price = current_price
-            horizon_label = "t0"
-            proj_date_str = str(stats["last_date"])
+                projected_price = current_price
+                horizon_label = "t0"
+                proj_date_str = str(stats["last_date"])
 
-        current_eval = evaluate_portfolio_zakat(
-            lots=int(lots),
-            share_price=current_price,
-            gold_price_per_gram=float(gold_price),
-            haul_met=haul_met,
-        )
-        projected_eval = evaluate_portfolio_zakat(
-            lots=int(lots),
-            share_price=projected_price,
-            gold_price_per_gram=float(gold_price),
-            haul_met=haul_met,
-        )
-
-        st.info(
-            f"**Ringkasan Kepemilikan:** {current_eval.lots:,} lot = **{current_eval.total_shares:,} lembar** "
-            f"({ticker}) | **Batas Nisab (85 gr × {format_idr(float(gold_price))}) = {format_idr(current_eval.nisab_value)}**"
-        )
-
-        col_now, col_proj = st.columns(2)
-        with col_now:
-            st.markdown("### 📍 Kondisi Portofolio Saat Ini (t0)")
-            st.metric("Nilai Wajar Portofolio Saat Ini", format_idr(current_eval.portfolio_value))
-            st.metric(
-                "Nominal Zakat Saham (2,5%)",
-                format_idr(current_eval.zakat_amount),
-                delta=f"Rasio terhadap Nisab: {current_eval.nisab_ratio_pct:.1f}%",
-                delta_color="off",
+            current_eval = evaluate_portfolio_zakat(
+                lots=int(lots),
+                share_price=current_price,
+                gold_price_per_gram=float(gold_price),
+                haul_met=haul_met,
             )
+            projected_eval = evaluate_portfolio_zakat(
+                lots=int(lots),
+                share_price=projected_price,
+                gold_price_per_gram=float(gold_price),
+                haul_met=haul_met,
+            )
+
+            # Calculator tape summary
+            st.markdown(
+                f"""
+                <div class="calc-tape">
+                    <strong>🧾 Rincian Rumus Kalkulator ({ticker})</strong><br>
+                    • Total Saham  : {current_eval.lots:,} lot × 100 = <strong>{current_eval.total_shares:,} lembar</strong><br>
+                    • Harga t₀     : {format_idr(current_price, 2)} / lembar<br>
+                    • Harga {horizon_label:<4}   : {format_idr(projected_price, 2)} / lembar<br>
+                    • Nisab (85 g) : 85 × {format_idr(float(gold_price))} = <strong>{format_idr(current_eval.nisab_value)}</strong><br>
+                    • Kadar Zakat  : <strong>2,5%</strong> (jika mencapai Nisab &amp; Haul)
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
+        with calc_right:
+            st.markdown('<div class="calc-panel-header">📟 Layar Hasil Kalkulator Zakat</div>', unsafe_allow_html=True)
+
             if current_eval.is_zakat_obligatory:
-                st.success(f"Status: **{current_eval.status_label}**")
+                lcd_badge = '<span class="calc-status-pill calc-status-ok">✅ WAJIB ZAKAT (NISAB &amp; HAUL TERPENUHI)</span>'
             elif current_eval.reaches_nisab:
-                st.warning(
-                    f"Status: **{current_eval.status_label}** — Estimasi zakat jika nanti genap haul: "
-                    f"**{format_idr(current_eval.potential_zakat_if_haul)}**"
-                )
+                lcd_badge = '<span class="calc-status-pill calc-status-wait">⏳ MENCAPAI NISAB — MENUNGGU HAUL 1 TAHUN</span>'
             else:
-                st.warning(
-                    f"Status: **{current_eval.status_label}** — Kurang **{format_idr(abs(current_eval.nisab_gap))}** "
-                    f"untuk mencapai nisab 85 gram emas."
-                )
+                lcd_badge = '<span class="calc-status-pill calc-status-no">ℹ️ BELUM MENCAPAI NISAB 85g EMAS</span>'
 
-        with col_proj:
-            st.markdown(f"### 🔮 Proyeksi Portofolio ({horizon_label} — {proj_date_str})")
-            val_diff = projected_eval.portfolio_value - current_eval.portfolio_value
-            st.metric(
-                f"Proyeksi Nilai Portofolio ({horizon_label})",
-                format_idr(projected_eval.portfolio_value),
-                delta=f"{format_idr(val_diff)} vs saat ini (Harga est. {format_idr(projected_price, 2)})",
+            st.markdown(
+                f"""
+                <div class="calc-lcd">
+                    <div class="calc-lcd-top">
+                        <span>EMITEN: <strong>{ticker}</strong> | {current_eval.total_shares:,} LEMBAR</span>
+                        {lcd_badge}
+                    </div>
+                    <div class="calc-lcd-grid">
+                        <div>
+                            <div class="calc-lcd-label">Zakat Saat Ini (t₀)</div>
+                            <div class="calc-lcd-amount">{format_idr(current_eval.zakat_amount)}</div>
+                            <div class="calc-lcd-sub">Portofolio: {format_idr(current_eval.portfolio_value)}</div>
+                        </div>
+                        <div>
+                            <div class="calc-lcd-label">Proyeksi Zakat ({horizon_label})</div>
+                            <div class="calc-lcd-amount" style="color: #5eead4;">{format_idr(projected_eval.zakat_amount)}</div>
+                            <div class="calc-lcd-sub">Proyeksi ({proj_date_str}): {format_idr(projected_eval.portfolio_value)}</div>
+                        </div>
+                    </div>
+                </div>
+                """,
+                unsafe_allow_html=True,
             )
-            st.metric(
-                f"Proyeksi Zakat Saham 2,5% ({horizon_label})",
-                format_idr(projected_eval.zakat_amount),
-                delta=f"Rasio terhadap Nisab: {projected_eval.nisab_ratio_pct:.1f}%",
-                delta_color="off",
-            )
-            if projected_eval.is_zakat_obligatory:
-                st.success(f"Status Proyeksi: **{projected_eval.status_label}**")
-            elif projected_eval.reaches_nisab:
-                st.warning(
-                    f"Status Proyeksi: **{projected_eval.status_label}** — Estimasi zakat jika haul: "
-                    f"**{format_idr(projected_eval.potential_zakat_if_haul)}**"
-                )
-            else:
-                st.warning(
-                    f"Status Proyeksi: **{projected_eval.status_label}** — Kurang **{format_idr(abs(projected_eval.nisab_gap))}** "
-                    f"untuk mencapai nisab."
-                )
 
-        st.progress(min(1.0, max(0.0, current_eval.nisab_ratio_pct / 100.0)), text=f"Progres Nisab Saat Ini: {current_eval.nisab_ratio_pct:.1f}% dari 85g Emas")
+            col_now, col_proj = st.columns(2)
+            with col_now:
+                st.metric("Nilai Wajar Portofolio Saat Ini", format_idr(current_eval.portfolio_value))
+                st.metric(
+                    "Nominal Zakat Saham (2,5%)",
+                    format_idr(current_eval.zakat_amount),
+                    delta=f"Rasio Nisab: {current_eval.nisab_ratio_pct:.1f}%",
+                    delta_color="off",
+                )
+                if current_eval.is_zakat_obligatory:
+                    st.success(f"Status: **{current_eval.status_label}**")
+                elif current_eval.reaches_nisab:
+                    st.warning(
+                        f"Status: **{current_eval.status_label}** — Estimasi jika genap haul: "
+                        f"**{format_idr(current_eval.potential_zakat_if_haul)}**"
+                    )
+                else:
+                    st.warning(
+                        f"Status: **{current_eval.status_label}** — Kurang **{format_idr(abs(current_eval.nisab_gap))}** "
+                        f"untuk mencapai nisab."
+                    )
+
+            with col_proj:
+                val_diff = projected_eval.portfolio_value - current_eval.portfolio_value
+                st.metric(
+                    f"Proyeksi Nilai Portofolio ({horizon_label})",
+                    format_idr(projected_eval.portfolio_value),
+                    delta=f"{format_idr(val_diff)} vs t0 (Est. {format_idr(projected_price, 2)})",
+                )
+                st.metric(
+                    f"Proyeksi Zakat Saham 2,5% ({horizon_label})",
+                    format_idr(projected_eval.zakat_amount),
+                    delta=f"Rasio Nisab: {projected_eval.nisab_ratio_pct:.1f}%",
+                    delta_color="off",
+                )
+                if projected_eval.is_zakat_obligatory:
+                    st.success(f"Status Proyeksi: **{projected_eval.status_label}**")
+                elif projected_eval.reaches_nisab:
+                    st.warning(
+                        f"Status Proyeksi: **{projected_eval.status_label}** — Estimasi jika haul: "
+                        f"**{format_idr(projected_eval.potential_zakat_if_haul)}**"
+                    )
+                else:
+                    st.warning(
+                        f"Status Proyeksi: **{projected_eval.status_label}** — Kurang **{format_idr(abs(projected_eval.nisab_gap))}** "
+                        f"untuk mencapai nisab."
+                    )
+
+            st.plotly_chart(
+                create_nisab_gauge_chart(current_eval, label="Saat Ini (t0)"),
+                width="stretch",
+            )
+
+        st.progress(
+            min(1.0, max(0.0, current_eval.nisab_ratio_pct / 100.0)),
+            text=f"Progres Nisab Saat Ini: {current_eval.nisab_ratio_pct:.1f}% dari 85g Emas ({format_idr(current_eval.nisab_value)})",
+        )
 
         st.plotly_chart(
             create_zakat_comparison_chart(current_eval, projected_eval, horizon_label=horizon_label),
