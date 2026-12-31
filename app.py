@@ -39,23 +39,25 @@ st.markdown(
     """
     <style>
     .hero-box {
-        background: linear-gradient(135deg, #064e3b 0%, #065f46 55%, #047857 100%);
+        background: linear-gradient(125deg, #065f46 0%, #0d9488 45%, #2563eb 100%);
         padding: 1.5rem 1.8rem;
-        border-radius: 14px;
+        border-radius: 16px;
         color: #ffffff;
-        margin-bottom: 1.2rem;
-        border: 1px solid rgba(217, 119, 6, 0.35);
+        margin-bottom: 1.25rem;
+        border: 1px solid rgba(251, 191, 36, 0.45);
+        box-shadow: 0 10px 28px -8px rgba(13, 148, 136, 0.38);
     }
     .hero-title {
         font-size: 1.65rem;
         font-weight: 700;
-        margin-bottom: 0.35rem;
+        margin-bottom: 0.4rem;
         line-height: 1.25;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
     }
     .hero-sub {
         font-size: 0.96rem;
-        color: #d1fae5;
-        margin-bottom: 0.6rem;
+        color: #ecfeff;
+        margin-bottom: 0.75rem;
     }
     .badge-row {
         display: flex;
@@ -63,21 +65,37 @@ st.markdown(
         gap: 0.5rem;
     }
     .pill-badge {
-        background: rgba(255, 255, 255, 0.14);
-        border: 1px solid rgba(255, 255, 255, 0.22);
-        color: #ecfdf5;
-        padding: 0.22rem 0.65rem;
+        background: rgba(255, 255, 255, 0.16);
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        color: #ffffff;
+        padding: 0.24rem 0.75rem;
         border-radius: 999px;
         font-size: 0.78rem;
-        font-weight: 500;
+        font-weight: 600;
+    }
+    .pill-emerald { background: rgba(16, 185, 129, 0.28); border-color: rgba(52, 211, 153, 0.6); }
+    .pill-cyan { background: rgba(6, 182, 212, 0.28); border-color: rgba(34, 211, 238, 0.6); }
+    .pill-amber { background: rgba(245, 158, 11, 0.28); border-color: rgba(251, 191, 36, 0.6); }
+    .pill-violet { background: rgba(139, 92, 246, 0.30); border-color: rgba(167, 139, 250, 0.6); }
+    div[data-testid="stMetric"] {
+        background: linear-gradient(145deg, rgba(16, 185, 129, 0.08), rgba(59, 130, 246, 0.08));
+        border: 1px solid rgba(20, 184, 166, 0.28);
+        border-left: 4px solid #10b981;
+        padding: 0.85rem 1rem;
+        border-radius: 12px;
+    }
+    button[data-baseweb="tab"] {
+        border-radius: 10px 10px 0 0;
+        font-weight: 600;
     }
     .edu-card {
-        background-color: #fffbeb;
-        border-left: 5px solid #d97706;
-        padding: 1rem 1.2rem;
-        border-radius: 8px;
+        background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+        border-left: 5px solid #f59e0b;
+        padding: 1rem 1.25rem;
+        border-radius: 10px;
         color: #451a03;
-        margin-top: 0.8rem;
+        margin-top: 0.9rem;
+        box-shadow: 0 4px 12px rgba(245, 158, 11, 0.14);
     }
     </style>
     """,
@@ -135,10 +153,10 @@ def render_hero() -> None:
                 Platform analitik kuantitatif berbasis Machine Learning &amp; kepatuhan Fatwa DSN-MUI No. 80 untuk pengambilan keputusan investasi syariah yang amanah, terukur, dan bebas spekulasi.
             </div>
             <div class="badge-row">
-                <span class="pill-badge">👤 Investor Ritel Muslim</span>
-                <span class="pill-badge">💼 Manajer Portofolio Syariah</span>
-                <span class="pill-badge">🕌 Amil &amp; Lembaga Zakat</span>
-                <span class="pill-badge">📊 Time-Series Split 80:20</span>
+                <span class="pill-badge pill-emerald">👤 Investor Ritel Muslim</span>
+                <span class="pill-badge pill-cyan">💼 Manajer Portofolio Syariah</span>
+                <span class="pill-badge pill-amber">🕌 Amil &amp; Lembaga Zakat</span>
+                <span class="pill-badge pill-violet">📊 Time-Series Split 80:20</span>
             </div>
         </div>
         """,
@@ -462,8 +480,13 @@ def main() -> None:
                         "MAPE (%)": "{:.2f}%",
                         "R² Score": "{:.4f}",
                     }
-                ).highlight_min(subset=["RMSE (Rp)", "MAE (Rp)", "MAPE (%)"], color="#d1fae5")
-                .highlight_max(subset=["R² Score"], color="#d1fae5"),
+                ).highlight_min(
+                    subset=["RMSE (Rp)", "MAE (Rp)", "MAPE (%)"],
+                    props="background-color: #059669; color: #ffffff; font-weight: 600;",
+                ).highlight_max(
+                    subset=["R² Score"],
+                    props="background-color: #059669; color: #ffffff; font-weight: 600;",
+                ),
                 width="stretch",
                 hide_index=True,
             )
