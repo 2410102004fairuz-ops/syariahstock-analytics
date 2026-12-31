@@ -9,7 +9,6 @@ import pandas as pd
 import streamlit as st
 
 from src.charts import (
-    create_feature_importance_chart,
     create_future_forecast_chart,
     create_historical_chart,
     create_nisab_gauge_chart,
@@ -644,38 +643,31 @@ def main() -> None:
                 width="stretch",
             )
 
-            col_tbl, col_imp = st.columns([3, 2])
-            with col_tbl:
-                st.markdown("**Rincian Proyeksi Harian (t+1 s.d. t+{})**".format(cfg["horizon"]))
-                f_display = forecast_res.future_forecast_df.copy()
-                f_display["Date"] = pd.to_datetime(f_display["Date"]).dt.strftime("%Y-%m-%d")
-                st.dataframe(
-                    f_display[
-                        [
-                            "Hari Ke-",
-                            "Date",
-                            "Prediksi Random Forest (Rp)",
-                            "Perubahan RF vs Terakhir (%)",
-                            "Prediksi Linear Regression (Rp)",
-                            "Baseline Naive Forecast (Rp)",
-                        ]
-                    ].style.format(
-                        {
-                            "Prediksi Random Forest (Rp)": "Rp {:,.2f}",
-                            "Perubahan RF vs Terakhir (%)": "{:+.2f}%",
-                            "Prediksi Linear Regression (Rp)": "Rp {:,.2f}",
-                            "Baseline Naive Forecast (Rp)": "Rp {:,.2f}",
-                        }
-                    ),
-                    width="stretch",
-                    hide_index=True,
-                    height=350,
-                )
-            with col_imp:
-                st.plotly_chart(
-                    create_feature_importance_chart(forecast_res.feature_importance_df),
-                    width="stretch",
-                )
+            st.markdown("**Rincian Proyeksi Harian (t+1 s.d. t+{})**".format(cfg["horizon"]))
+            f_display = forecast_res.future_forecast_df.copy()
+            f_display["Date"] = pd.to_datetime(f_display["Date"]).dt.strftime("%Y-%m-%d")
+            st.dataframe(
+                f_display[
+                    [
+                        "Hari Ke-",
+                        "Date",
+                        "Prediksi Random Forest (Rp)",
+                        "Perubahan RF vs Terakhir (%)",
+                        "Prediksi Linear Regression (Rp)",
+                        "Baseline Naive Forecast (Rp)",
+                    ]
+                ].style.format(
+                    {
+                        "Prediksi Random Forest (Rp)": "Rp {:,.2f}",
+                        "Perubahan RF vs Terakhir (%)": "{:+.2f}%",
+                        "Prediksi Linear Regression (Rp)": "Rp {:,.2f}",
+                        "Baseline Naive Forecast (Rp)": "Rp {:,.2f}",
+                    }
+                ),
+                width="stretch",
+                hide_index=True,
+                height=350,
+            )
 
     # ------------------------------------------------------------------
     # TAB 3: Zakat Portfolio Calculator & Simulation (Fatwa DSN-MUI No. 80)
