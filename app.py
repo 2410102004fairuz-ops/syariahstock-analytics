@@ -97,6 +97,49 @@ st.markdown(
         margin-top: 0.9rem;
         box-shadow: 0 4px 12px rgba(245, 158, 11, 0.14);
     }
+    /* Sidebar theme: deep emerald-teal-indigo gradient with high-contrast labels */
+    section[data-testid="stSidebar"] {
+        background: linear-gradient(180deg, #0f172a 0%, #064e3b 52%, #1e1b4b 100%);
+        border-right: 2px solid rgba(45, 212, 191, 0.38);
+    }
+    section[data-testid="stSidebar"] h1,
+    section[data-testid="stSidebar"] h2 {
+        color: #fde68a !important;
+    }
+    section[data-testid="stSidebar"] h3 {
+        color: #5eead4 !important;
+    }
+    section[data-testid="stSidebar"] label[data-testid="stWidgetLabel"] p,
+    section[data-testid="stSidebar"] div[data-testid="stMarkdownContainer"] p,
+    section[data-testid="stSidebar"] div[data-testid="stMarkdownContainer"] li,
+    section[data-testid="stSidebar"] div[data-testid="stCaptionContainer"] p,
+    section[data-testid="stSidebar"] div[data-testid="stRadio"] label p {
+        color: #f1f5f9 !important;
+    }
+    section[data-testid="stSidebar"] hr {
+        border-color: rgba(45, 212, 191, 0.32);
+    }
+    section[data-testid="stSidebar"] div[data-testid="stFileUploaderDropzone"] {
+        background: rgba(15, 23, 42, 0.55);
+        border: 1.5px dashed #2dd4bf;
+        border-radius: 12px;
+        color: #f8fafc;
+    }
+    section[data-testid="stSidebar"] div[data-testid="stFileUploaderDropzone"] small {
+        color: #cbd5e1 !important;
+    }
+    section[data-testid="stSidebar"] div[data-testid="stExpander"] details {
+        background: rgba(15, 23, 42, 0.42);
+        border: 1px solid rgba(94, 234, 212, 0.30);
+        border-radius: 10px;
+    }
+    section[data-testid="stSidebar"] div[data-testid="stExpander"] summary p {
+        color: #e2e8f0 !important;
+    }
+    section[data-testid="stSidebar"] button[kind="headerNoPadding"],
+    section[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] button {
+        color: #f8fafc !important;
+    }
     </style>
     """,
     unsafe_allow_html=True,
