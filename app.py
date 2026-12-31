@@ -206,16 +206,6 @@ st.markdown(
         color: #cbd5e1;
         margin-top: 0.25rem;
     }
-    .calc-tape {
-        background: rgba(148, 163, 184, 0.08);
-        border: 1px dashed rgba(45, 212, 191, 0.45);
-        border-radius: 12px;
-        padding: 0.8rem 1rem;
-        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-        font-size: 0.82rem;
-        line-height: 1.65;
-        margin-top: 0.65rem;
-    }
     </style>
     """,
     unsafe_allow_html=True,
@@ -681,6 +671,18 @@ def main() -> None:
 
         if "zakat_lots_input" not in st.session_state:
             st.session_state["zakat_lots_input"] = 300
+        if "zakat_gold_price_text" not in st.session_state:
+            st.session_state["zakat_gold_price_text"] = "1.550.000"
+
+        def _parse_gold_price_idr(raw_text: str) -> int:
+            digits = "".join(ch for ch in str(raw_text) if ch.isdigit())
+            if not digits:
+                return 1_550_000
+            return max(100_000, min(10_000_000, int(digits)))
+
+        def _format_gold_price_input() -> None:
+            parsed = _parse_gold_price_idr(st.session_state.get("zakat_gold_price_text", "1.550.000"))
+            st.session_state["zakat_gold_price_text"] = f"{parsed:,}".replace(",", ".")
 
         calc_left, calc_right = st.columns([1.02, 1.38], gap="large")
 
@@ -707,14 +709,14 @@ def main() -> None:
                 key="zakat_lots_input",
                 help="1 lot = 100 lembar saham sesuai aturan perdagangan BEI.",
             )
-            gold_price = st.number_input(
+            gold_price_raw = st.text_input(
                 "Harga Emas per Gram Saat Ini (Rp)",
-                min_value=100_000,
-                max_value=10_000_000,
-                value=1_550_000,
-                step=25_000,
-                help="Digunakan untuk menghitung Nisab Zakat = 85 gram emas.",
+                key="zakat_gold_price_text",
+                on_change=_format_gold_price_input,
+                help="Masukkan harga emas (misal: 1.550.000 atau 1550000). Digunakan untuk menghitung Nisab Zakat = 85 gram emas.",
             )
+            gold_price = _parse_gold_price_idr(gold_price_raw)
+            st.caption(f"Nisab 85 gram emas: **{format_idr(85 * gold_price)}**")
             haul_choice = st.selectbox(
                 "Status Haul Kepemilikan",
                 options=["Sudah Mencapai 1 Tahun (Haul)", "Belum Mencapai 1 Tahun"],
@@ -766,21 +768,6 @@ def main() -> None:
                 share_price=projected_price,
                 gold_price_per_gram=float(gold_price),
                 haul_met=haul_met,
-            )
-
-            # Calculator tape summary
-            st.markdown(
-                f"""
-                <div class="calc-tape">
-                    <strong>🧾 Rincian Rumus Kalkulator ({ticker})</strong><br>
-                    • Total Saham  : {current_eval.lots:,} lot × 100 = <strong>{current_eval.total_shares:,} lembar</strong><br>
-                    • Harga t₀     : {format_idr(current_price, 2)} / lembar<br>
-                    • Harga {horizon_label:<4}   : {format_idr(projected_price, 2)} / lembar<br>
-                    • Nisab (85 g) : 85 × {format_idr(float(gold_price))} = <strong>{format_idr(current_eval.nisab_value)}</strong><br>
-                    • Kadar Zakat  : <strong>2,5%</strong> (jika mencapai Nisab &amp; Haul)
-                </div>
-                """,
-                unsafe_allow_html=True,
             )
 
         with calc_right:
